@@ -5,13 +5,32 @@ keeps a short summary of the current release.
 
 | Version | Date | Highlights |
 |---------|------|------------|
-| **[v0.2.3](#v023)** | 2026-11-14 | Built with libjxl 0.13.0 (security fixes); the same thumbnails |
+| **[v0.2.4](#v024)** | 2026-12-07 | The install and uninstall windows wait for a key, so their message can be read |
+| [v0.2.3](#v023) | 2026-11-14 | Built with libjxl 0.13.0 (security fixes); the same thumbnails |
 | [v0.2.2](#v022) | 2026-11-06 | `enable_explorer_details.cmd` turns on the photo details of .jxl files in Explorer |
 | [v0.2.2_beta1](#v022_beta1) | 2026-11-06 | Pre-release of v0.2.2 |
 | [v0.2.1](#v021) | 2026-10-23 | Built by GitHub Actions, with a build attestation; same code as v0.2.0 |
 | [v0.2.0](#v020) | 2026-10-22 | Shows the thumbnail jxl-photo stores in the file: lossless 45 MP files in ~2 ms instead of ~1.1 s |
 | [v0.1.1](#v011) | 2026-10-22 | About 2.4× faster: the DC read in one go, up to 16 threads, lighter downscale |
 | [v0.1.0](#v010) | 2026-10-21 | First version: Explorer thumbnails from the 1:8 DC image, sRGB colour, per-user install |
+
+---
+
+## v0.2.4
+
+*2026-12-07*
+
+The same DLL code and thumbnails as v0.2.3 (libjxl 0.13.0); only the scripts
+changed. Updating is optional: v0.2.3 works the same once installed.
+
+- **The window waits for a key.** `install.cmd`, `uninstall.cmd` and
+  `clear_thumbnail_cache.cmd`, opened with a double-click, closed as soon as
+  they ended, so their message (an error, or that all went well) flashed by
+  unread. They now end with "Press any key", as `enable_explorer_details.cmd`
+  and `disable_explorer_details.cmd` already did.
+- **`install.cmd` says which step failed**: creating the folder, copying the
+  DLL, or registering it (with `regsvr32`'s error code), instead of only
+  `INSTALL FAILED`.
 
 ---
 
