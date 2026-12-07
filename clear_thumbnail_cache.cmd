@@ -21,4 +21,6 @@ if defined LEFT (
 ) else (
     echo Thumbnail cache cleared.
 )
+echo.
+pause
 exit /b 0

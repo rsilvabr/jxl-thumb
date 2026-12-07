@@ -1,6 +1,7 @@
 @echo off
 rem Removes jxl-thumb for the current user. Windows goes back to the thumbnail
 rem handler it had before (e.g. the Microsoft JPEG XL extension).
+rem Ends with "Press any key" so a double-click leaves the result readable.
 setlocal
 set "DEST=%LOCALAPPDATA%\jxl-thumb"
 
@@ -12,4 +13,6 @@ if exist "%DEST%" (
 ) else (
     echo jxl-thumb removed.
 )
+echo.
+pause
 exit /b 0
