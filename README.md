@@ -174,7 +174,8 @@ handler again for a photo it has already seen. After installing, folders you
 had opened before keep their old thumbnails until the cache is cleared:
 
 - **`clear_thumbnail_cache.cmd`** — closes Explorer for a moment, deletes the
-  cache and starts Explorer again; or
+  cache and starts Explorer again. Let Explorer finish copying or moving files
+  first: it is closed by force; or
 - **Disk Cleanup** → tick **Thumbnails** → OK.
 
 Either way *all* thumbnails (not only JXL) are rebuilt as you browse.
@@ -200,6 +201,8 @@ the JPEG XL Image Extension from the Microsoft Store first).
 
 ## Good to know
 
+- **A good thumbnail does not prove that the photo is whole.** Only the start of
+  a lossy file is read, or the small picture jxl-photo stored in it.
 - **Windows clears the thumbnail cache by itself.** Storage Sense / automatic
   Disk Cleanup deletes it now and then, which is why big folders sometimes look
   "new" again. To stop that, set `Autorun` to `0` in
@@ -209,7 +212,7 @@ the JPEG XL Image Extension from the Microsoft Store first).
   libjxl's multi-threaded decoder, usually much faster than the Microsoft
   extension, but they read the whole file. Unless they carry jxl-photo's
   thumbnail: jxl-photo writes it into lossless files by default, and its
-  menu option 9 (or `jxl_recompressor.py --refresh-explorer-thumbnails`) adds
+  menu option 6 (or `jxl_recompressor.py --refresh-explorer-thumbnails`) adds
   it to files that already exist, without re-encoding them.
 - **JPEGs transcoded losslessly to JXL** (`cjxl photo.jpg`) are VarDCT too and
   get the fast path.
