@@ -7,7 +7,7 @@ out about 40× faster than with the Microsoft JPEG XL extension, in the right
 colours for wide-gamut (ProPhoto, Adobe RGB, P3) files, and only about a tenth
 of each file is read.
 
-**Current version: v0.2.4** (2026-12-07, built with libjxl 0.13.0) · [All releases](docs/version_history.md) · [How it works](docs/how_it_works.md) · [Performance notes](docs/performance.md)
+**Current version: v0.2.5** (2027-01-01, built with libjxl 0.13.0) · [All releases](docs/version_history.md) · [How it works](docs/how_it_works.md) · [Performance notes](docs/performance.md)
 
 ---
 
@@ -66,6 +66,10 @@ image — the "DC" — before the fine detail. For a 6048 × 4032 photo that is 
   files** (whatever part decodes) are handled.
 - **Low memory** — pixels are averaged down to the thumbnail size while they
   come out of the decoder; the full-size image is never held in memory.
+- **Limits on every thumbnail** — of memory (8 GB; with more than 16 GB
+  installed half of it, up to 16 GB) and of time (24 seconds, up to a minute
+  for large files). A damaged or hand-made file that passes one gets no
+  thumbnail; ordinary photos use a small part of both.
 - **Per-user install, no admin rights.** Uninstalling gives Explorer back the
   handler it had before.
 
@@ -165,7 +169,7 @@ prints each file's SHA-256.
 Double-click **`uninstall.cmd`**. It unregisters the DLL and deletes
 `%LOCALAPPDATA%\jxl-thumb`. Explorer goes back to the thumbnail handler it had
 before (the Microsoft extension, if installed). If Explorer still has the DLL
-open, the folder is deleted after the next sign-out.
+open, the folder stays: delete it after the next sign-out.
 
 ## Refreshing thumbnails Windows already made
 
@@ -193,9 +197,10 @@ jxl-thumb does not cause it and its thumbnails do not need it.
 Windows' own image property handler for `.jxl` (no code of jxl-thumb's) and
 the list of details Explorer shows. That one registry key lives under
 `HKEY_LOCAL_MACHINE`, so Windows asks for administrator rights once; the rest
-is per user. It changes nothing when another program already registered a
-property handler for `.jxl`, or when Windows has no JPEG XL decoder (install
-the JPEG XL Image Extension from the Microsoft Store first).
+is per user. When another program already registered a property handler for
+`.jxl` that one is left alone (only the list of details is set), and nothing
+changes when Windows has no JPEG XL decoder (install the JPEG XL Image
+Extension from the Microsoft Store first).
 `install.cmd` tells you when a PC is missing it.
 **`disable_explorer_details.cmd`** undoes exactly what it did.
 
@@ -218,6 +223,14 @@ the JPEG XL Image Extension from the Microsoft Store first).
   get the fast path.
 - **HDR images** (PQ/HLG) are converted to sRGB without tone mapping: their
   thumbnails can look flat or clipped.
+- **A few very large pictures get no thumbnail**: for example several
+  full-size layers above about 125 megapixels, progressive files with
+  transparency above about 200, or lossless pictures above about 650 (500 with
+  transparency); twice that on a computer with 32 GB or more. There is no fixed limit on the
+  number of pixels. The [history](docs/version_history.md#v025) has the
+  table.
+- **Pictures with splines get no thumbnail** (hand-made "JXL art"; cameras,
+  scanners and `cjxl` do not write them).
 - **The preview pane and very large icons** ask for big images (often
   768–1600 px), larger than the DC of most photos; those are decoded in full —
   about 0.2 s for a 45 MP photo.
@@ -240,7 +253,8 @@ the JPEG XL Image Extension from the Microsoft Store first).
 4. `package.cmd` builds and packs the release zip into `dist\`. Releases run
    the same script on GitHub Actions when a `v*` tag is pushed.
 
-Settings (read sizes, thread cap, when to use the DC) are constants at
+Settings (read sizes, thread cap, when to use the DC, the limits of memory and
+time) are constants at
 the top of [`src/jxl_thumb.cpp`](src/jxl_thumb.cpp).
 
 ## Testing on your own files

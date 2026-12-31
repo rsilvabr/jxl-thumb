@@ -5,7 +5,8 @@ keeps a short summary of the current release.
 
 | Version | Date | Highlights |
 |---------|------|------------|
-| **[v0.2.4](#v024)** | 2026-12-07 | The install and uninstall windows wait for a key, so their message can be read |
+| **[v0.2.5](#v025)** | 2027-01-01 | A limit of memory and time for every thumbnail; lossless SilverFast film scans at their right brightness; uninstall gives back another program's handler |
+| [v0.2.4](#v024) | 2026-12-07 | The install and uninstall windows wait for a key, so their message can be read |
 | [v0.2.3](#v023) | 2026-11-14 | Built with libjxl 0.13.0 (security fixes); the same thumbnails |
 | [v0.2.2](#v022) | 2026-11-06 | `enable_explorer_details.cmd` turns on the photo details of .jxl files in Explorer |
 | [v0.2.2_beta1](#v022_beta1) | 2026-11-06 | Pre-release of v0.2.2 |
@@ -13,6 +14,97 @@ keeps a short summary of the current release.
 | [v0.2.0](#v020) | 2026-10-22 | Shows the thumbnail jxl-photo stores in the file: lossless 45 MP files in ~2 ms instead of ~1.1 s |
 | [v0.1.1](#v011) | 2026-10-22 | About 2.4× faster: the DC read in one go, up to 16 threads, lighter downscale |
 | [v0.1.0](#v010) | 2026-10-21 | First version: Explorer thumbnails from the 1:8 DC image, sRGB colour, per-user install |
+
+---
+
+## v0.2.5
+
+*2027-01-01*
+
+A limit of memory and of time for every thumbnail, lossless film scans with
+SilverFast's profile at their right brightness, and install scripts that work
+in more places and give back what they found. Updating is recommended: run the
+new `install.cmd` over the old one.
+
+- **Every thumbnail has a limit of memory and of time.** jxl-thumb runs the
+  decoder on every `.jxl` Explorer shows, whoever made the file. With v0.2.4 a
+  damaged or hand-made file of a few KB could keep Explorer's thumbnail
+  process working for minutes, and one of a few dozen KB could make it reserve
+  more than 20 GB. Now a file that passes its limit gets no thumbnail; the file itself is not touched, and
+  other programs open it as before.
+  - *Memory:* 8 GB on a computer with up to 16 GB; above that half of what is
+    installed, never more than 16 GB. A picture under about 40 megapixels gets
+    less; on a computer with more than 16 GB a file of less than 8 MB can get
+    less, too.
+  - *Time:* the decoder is told to stop after 24 seconds; for files over 8 MB
+    after 3 seconds for each MB, up to one minute. Waiting for the disk or the
+    network does not count.
+- **Photos do not come near the limits.** A 45-megapixel master takes well
+  under a second (about a second when it is lossless and has to be decoded
+  whole) and a small part of the memory allowed. There is no fixed limit on
+  the number of pixels; only very large pictures of a few kinds lose their
+  thumbnail. These are the kinds that need most (sizes
+  calculated from smaller pictures of the same kind); every other kind
+  measured keeps its thumbnail up to 800 megapixels or more:
+
+  | Kind | computer with 16 GB or less | with 32 GB or more |
+  |---|---|---|
+  | nine channels (several masks), saved as progressive | from about 85 megapixels | from about 170 |
+  | nine channels, not progressive | from about 230 | from about 460 |
+  | two or more full-size layers, saved as progressive | from about 95 | from about 190 |
+  | three or more full-size layers | from about 125 | from about 250 |
+  | two full-size layers | from about 170 | from about 340 |
+  | lossy, progressive, with transparency | from about 200 | from about 400 |
+  | lossless, progressive, with transparency | from about 275 | from about 550 |
+  | lossless, progressive, without | from about 340 | from about 680 |
+  | lossy, in cjxl's modular mode | from about 450 | from about 900 |
+  | lossless, with transparency or in floating point | from about 500 | from about 1,000 |
+  | lossless, without | from about 650 | from about 1,300 |
+
+  A picture of 45 megapixels with more than about 100 layers loses it too, for
+  the time it takes (fewer on a slower computer).
+- **Pictures with splines get no thumbnail.** Splines are curves that a JPEG
+  XL file can draw over the picture. Cameras, scanners and `cjxl` do not write
+  them; some hand-made "JXL art" does. That part of the decoder is left out of
+  the DLL.
+- **Lossless film scans with SilverFast's profile have their right
+  brightness.** When such a scan was decoded whole (a file without jxl-photo's
+  stored thumbnail, or a large preview), the thumbnail came out with half the light:
+  the profile's 16-bit RGB table was read in the wrong scale. Thumbnails
+  Windows already made stay in its cache until it is cleared
+  (`clear_thumbnail_cache.cmd`).
+- **The picture stored in the file is checked before it is shown:** it must
+  be a JPEG of ordinary size, otherwise the thumbnail is made from the photo
+  itself. The list of parts a `.jxl` file is made of is checked too: a damaged
+  one could make v0.2.4 go round in a circle without end.
+- **A program that can only read the file from start to end,** without going
+  back, gets its thumbnail too.
+- **`uninstall.cmd` gives back another program's thumbnail handler.**
+  `install.cmd` notes the `.jxl` thumbnail handler another program registered
+  for your Windows user, and `uninstall.cmd` puts it back when that program is
+  still there. (A handler that v0.2.4 or earlier replaced was not noted and
+  cannot come back by itself: reinstall that program.) Entries of other
+  programs under `.jxl` are kept.
+- **`install.cmd` works in more user folders.** A parenthesis in the folder
+  name ("John (work)") stopped the install, and an ampersand garbled its
+  messages. When an update fails half-way the old DLL keeps working, and the
+  script says which step failed.
+- **`uninstall.cmd` says what it did.** It no longer says "removed" when a key
+  stayed, and when the DLL is missing or damaged it removes the keys itself.
+- **From a 32-bit file manager** the install, uninstall and details scripts
+  use Windows' 64-bit tools, so they see and write the same keys Explorer
+  uses.
+- **`enable_explorer_details.cmd` can be run twice.** It creates keys only
+  when they are missing, and `disable_explorer_details.cmd` undoes exactly
+  what was done and names what it leaves.
+- **The same thumbnails, as fast.** The 16 masters of the README's
+  measurements and 431 small test files (lossless and lossy, alpha, gray,
+  animations, JPEGs transcoded to JXL, rotated), each at 96, 256, 1024 and
+  2560 px: 1,788 thumbnails, v0.2.4's pixel for pixel but for 28. 12 are of
+  three files with SilverFast's profile, which are right now; 16 are of eight
+  files made by hand with a PNG where jxl-photo stores a JPEG, which now show
+  the photo itself. Another 633 files (layers, cut off, odd sizes, very large)
+  behave as with v0.2.4. The masters take the same time.
 
 ---
 
